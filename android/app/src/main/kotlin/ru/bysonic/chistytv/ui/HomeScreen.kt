@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.Tv
@@ -106,6 +107,7 @@ fun HomeScreen(vm: MainViewModel) {
           badge = if (session?.launcherInstalled == true) "установлен" else null, badgeColor = C.Ok,
         ) { vm.go(Screen.Launcher) }
         ActionTile(Icons.Rounded.Apps, Accent.Apps, "Установить приложение", "ВКонтакте, VK Видео для ТВ или любой APK из памяти телефона") { vm.go(Screen.InstallApp) }
+        ActionTile(Icons.Rounded.Settings, Accent.Device, "Устройство", "Все приложения: выключить, удалить, очистить; экран, перезагрузка, настройки ТВ") { vm.openDevice() }
         ActionTile(Icons.Rounded.Shield, Accent.Dns, "Блокировка рекламы через DNS", "AdGuard DNS режет рекламу и трекеры в приложениях") { vm.openDns() }
         ActionTile(Icons.Rounded.Replay, Accent.Restore, "Вернуть как было", "Включить всё, что отключил ЧистыйТВ") { vm.openRestore() }
         ActionTile(Icons.Rounded.BugReport, Accent.Report, "Отчёт о телевизоре", "Что-то не получилось? Соберёт данные для разработчика") { vm.openReport() }

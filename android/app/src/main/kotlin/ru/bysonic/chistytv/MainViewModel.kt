@@ -34,13 +34,14 @@ import ru.bysonic.chistytv.core.PackageEntry
 import ru.bysonic.chistytv.core.Tone
 import ru.bysonic.chistytv.core.TvInfo
 import ru.bysonic.chistytv.core.TvReport
+import ru.bysonic.chistytv.core.DeviceTools
 import ru.bysonic.chistytv.core.TvSession
 import java.io.File
 import java.io.IOException
 
 private const val TAG = "ChistyTV"
 
-enum class Screen { Start, Search, Pair, Connecting, Home, Clean, YouTube, Launcher, Dns, Restore, Report, InstallApp }
+enum class Screen { Start, Search, Pair, Connecting, Home, Clean, YouTube, Launcher, Dns, Restore, Report, InstallApp, Device }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
   private val ctx: Context get() = getApplication()
@@ -515,6 +516,42 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
   val stockLaunchers: List<PackageEntry> get() = session?.stockLaunchers().orEmpty()
 
   val platformNames: List<String> get() = session?.platforms?.map { it.name }.orEmpty()
+
+  // ─── Устройство: все приложения и базовые функции ───────────────────
+
+  var devicePkgs by mutableStateOf<List<DeviceTools.Pkg>>(emptyList())
+    private set
+  var deviceAnim by mutableStateOf("1")
+    private set
+
+  fun openDevice() {
+    go(Screen.Device)
+    op {
+      devicePkgs = DeviceTools(adb).packages()
+      deviceAnim = DeviceTools(adb).animationScale()
+    }
+  }
+
+  fun reloadDevicePkgs() = op(clearLog = false) { devicePkgs = DeviceTools(adb).packages() }
+
+  fun appAct(p: DeviceTools.Pkg, act: DeviceTools.AppAct) = op(clearLog = false) {
+    out.info("${act.label}: ${p.pkg}…")
+    out.ok("${p.pkg}: " + DeviceTools(adb).appAction(p, act))
+    if (act in setOf(DeviceTools.AppAct.CLEAR, DeviceTools.AppAct.DISABLE, DeviceTools.AppAct.ENABLE, DeviceTools.AppAct.UNINSTALL)) {
+      devicePkgs = DeviceTools(adb).packages()
+    }
+  }
+
+  fun deviceAct(title: String, block: DeviceTools.() -> Unit) = op(clearLog = false) {
+    out.info(title)
+    DeviceTools(adb).block()
+    out.ok("Готово")
+  }
+
+  fun setAnimations(v: String) {
+    deviceAnim = v
+    deviceAct("Скорость анимаций: $v") { setAnimations(v) }
+  }
 
   override fun onCleared() {
     stopScan()

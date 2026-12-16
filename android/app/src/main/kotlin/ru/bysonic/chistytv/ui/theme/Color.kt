@@ -36,4 +36,5 @@ object Accent {
   val Restore = listOf(Color(0xFFFBBF24), Color(0xFFF59E0B))
   val Report = listOf(Color(0xFF38BDF8), Color(0xFF7C5CFF))
   val Apps = listOf(Color(0xFFF472B6), Color(0xFF7C5CFF))
+  val Device = listOf(Color(0xFF38BDF8), Color(0xFF2DD4BF))
 }
